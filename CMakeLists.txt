@@ -39,6 +39,14 @@ add_library(qdebi_core STATIC
     src/core/ControlFileParser.cpp
     src/core/DebArchiveReader.h
     src/core/DebArchiveReader.cpp
+    src/core/PackageStatus.h
+    src/core/IPackageBackend.h
+    src/core/AptOutputParser.h
+    src/core/AptOutputParser.cpp
+    src/core/AptCliBackend.h
+    src/core/AptCliBackend.cpp
+    src/core/MockPackageBackend.h
+    src/core/MockPackageBackend.cpp
 )
 
 target_include_directories(qdebi_core
