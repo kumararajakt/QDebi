@@ -1,0 +1,81 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(QDebi
+    VERSION 0.1.0
+    DESCRIPTION "Qt 6 QML Debian (.deb) package installer"
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS
+    Core
+    Gui
+    Widgets
+    Qml
+    Quick
+    QuickControls2
+    Concurrent
+    Test
+)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBARCHIVE REQUIRED IMPORTED_TARGET libarchive)
+
+qt_standard_project_setup(REQUIRES 6.5)
+if(Qt6_VERSION VERSION_GREATER_EQUAL "6.8.0")
+    qt_policy(SET QTP0004 NEW)
+endif()
+
+# Core static library shared by the application and unit tests
+add_library(qdebi_core STATIC
+    src/core/AppInfo.h
+    src/core/AppInfo.cpp
+)
+
+target_include_directories(qdebi_core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(qdebi_core
+    PUBLIC
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Concurrent
+        PkgConfig::LIBARCHIVE
+)
+
+target_compile_definitions(qdebi_core
+    PUBLIC
+        QDEBI_VERSION_STRING="${PROJECT_VERSION}"
+)
+
+# Main Qt 6 Quick / QML executable
+qt_add_executable(qdebi
+    src/main.cpp
+)
+
+qt_add_qml_module(qdebi
+    URI QDebi
+    VERSION 1.0
+    QML_FILES
+        qml/Main.qml
+)
+
+target_link_libraries(qdebi
+    PRIVATE
+        qdebi_core
+        Qt6::Widgets
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
