@@ -165,7 +165,7 @@ jobs:
           sed -i "/-DBUILD_TESTING=OFF/a\      - -DQDEBI_VERSION=${{ steps.meta.outputs.version }}" packaging/flatpak/org.qdebi.QDebi.yml
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install -y flathub org.kde.Platform//6.8 org.kde.Sdk//6.8
-          flatpak-builder --force-clean --repo=repo build-flatpak packaging/flatpak/org.qdebi.QDebi.yml
+          flatpak-builder --disable-rofiles-fuse --force-clean --repo=repo build-flatpak packaging/flatpak/org.qdebi.QDebi.yml
           mkdir -p dist
           flatpak build-bundle repo "dist/QDebi-${{ steps.meta.outputs.version }}.flatpak" org.qdebi.QDebi
 

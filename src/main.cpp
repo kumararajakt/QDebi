@@ -75,7 +75,11 @@ int main(int argc, char *argv[]) {
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     engine.loadFromModule(QStringLiteral("QDebi"), QStringLiteral("Main"));
+#else
+    engine.load(QUrl(QStringLiteral("qrc:/QDebi/qml/Main.qml")));
+#endif
 
     const QStringList args = parser.positionalArguments();
     if (!args.isEmpty()) {
