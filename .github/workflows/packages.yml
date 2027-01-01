@@ -1,0 +1,166 @@
+name: Build Packages
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  debian:
+    name: Debian (.deb)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config debhelper \
+            libarchive-dev qt6-base-dev qt6-declarative-dev qt6-tools-dev
+
+      - name: Run unit tests
+        run: |
+          cmake -B build-test -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-test
+          ctest --test-dir build-test --output-on-failure
+
+      - name: Build .deb package
+        run: |
+          chmod +x debian/rules
+          dpkg-buildpackage -us -uc -b
+          mkdir -p dist
+          mv ../qdebi_*.deb dist/
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qdebi-debian
+          path: dist/*.deb
+
+  archlinux:
+    name: Arch Linux (.pkg.tar.zst)
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel git cmake ninja pkgconf \
+            qt6-base qt6-declarative qt6-svg libarchive polkit
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Arch package
+        run: |
+          useradd -m builder || true
+          chown -R builder:builder .
+          su - builder -c "cd '$PWD/packaging/arch' && makepkg -sf --noconfirm"
+          mkdir -p dist
+          cp packaging/arch/*.pkg.tar.zst dist/
+
+      - name: Upload Arch Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qdebi-archlinux
+          path: dist/*.pkg.tar.zst
+
+  appimage:
+    name: AppImage
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6 and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config file patchelf \
+            libarchive-dev qt6-base-dev qt6-declarative-dev qt6-tools-dev \
+            libqt6svg6 qt6-qpa-plugins \
+            qml6-module-qtquick qml6-module-qtquick-controls \
+            qml6-module-qtquick-layouts qml6-module-qtquick-dialogs
+
+      - name: Build and install into AppDir
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF
+          cmake --build build
+          DESTDIR="$PWD/AppDir" cmake --install build
+
+      - name: Download linuxdeploy
+        run: |
+          curl -L -o linuxdeploy-x86_64.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -L -o linuxdeploy-plugin-qt-x86_64.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage
+
+      - name: Bundle AppImage
+        env:
+          QMAKE: /usr/lib/qt6/bin/qmake
+          QML_SOURCES_PATHS: ${{ github.workspace }}/qml
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          ./linuxdeploy-x86_64.AppImage \
+            --appdir AppDir \
+            --desktop-file AppDir/usr/share/applications/qdebi.desktop \
+            --icon-file AppDir/usr/share/icons/hicolor/scalable/apps/qdebi.svg \
+            --plugin qt \
+            --output appimage
+          mkdir -p dist
+          mv QDebi*.AppImage qdebi*.AppImage dist/ 2>/dev/null || mv *.AppImage dist/
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qdebi-appimage
+          path: dist/*.AppImage
+
+  flatpak:
+    name: Flatpak
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub/flatpak-builder-lint:latest
+      options: --privileged
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Flatpak bundle
+        run: |
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install -y flathub org.kde.Platform//6.8 org.kde.Sdk//6.8
+          flatpak-builder --force-clean --repo=repo build-flatpak packaging/flatpak/org.qdebi.QDebi.yml
+          mkdir -p dist
+          flatpak build-bundle repo dist/QDebi.flatpak org.qdebi.QDebi
+
+      - name: Upload Flatpak artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qdebi-flatpak
+          path: dist/QDebi.flatpak
+
+  release:
+    name: Publish GitHub Release
+    needs: [debian, archlinux, appimage, flatpak]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*

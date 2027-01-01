@@ -1,0 +1,22 @@
+pkgname=qdebi
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Qt 6 QML Debian (.deb) package installer modeled after GDebi"
+arch=('x86_64')
+url="https://github.com/kumararaja/QDebi"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'libarchive' 'polkit')
+makedepends=('cmake' 'ninja' 'pkgconf')
+source=()
+
+build() {
+    cmake -S "${startdir}/../.." -B "${srcdir}/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBUILD_TESTING=OFF
+    cmake --build "${srcdir}/build"
+}
+
+package() {
+    DESTDIR="${pkgdir}" cmake --install "${srcdir}/build"
+}

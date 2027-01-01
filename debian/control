@@ -1,0 +1,34 @@
+Source: qdebi
+Section: utils
+Priority: optional
+Maintainer: QDebi Maintainers <maintainers@example.org>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.21),
+ ninja-build,
+ pkgconf | pkg-config,
+ libarchive-dev,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-tools-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: qdebi
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ apt,
+ dpkg,
+ pkexec | policykit-1,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-dialogs,
+ qt6-qpa-plugins
+Description: Qt 6 QML Debian (.deb) package installer
+ QDebi is a lightweight Debian package installer built with C++20 and Qt 6
+ Quick/QML, modeled after GDebi. It inspects .deb archives in-process using
+ libarchive, checks dependencies via APT, and installs or removes packages
+ using pkexec with error-only log output.

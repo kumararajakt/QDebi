@@ -1,0 +1,5 @@
+qdebi (0.1.0-1) unstable; urgency=medium
+
+  * Initial release of QDebi Qt 6 QML Debian package installer.
+
+ -- QDebi Maintainers <maintainers@example.org>  Fri, 01 Jan 2027 09:00:00 +0530
