@@ -34,6 +34,11 @@ endif()
 add_library(qdebi_core STATIC
     src/core/AppInfo.h
     src/core/AppInfo.cpp
+    src/core/PackageMetadata.h
+    src/core/ControlFileParser.h
+    src/core/ControlFileParser.cpp
+    src/core/DebArchiveReader.h
+    src/core/DebArchiveReader.cpp
 )
 
 target_include_directories(qdebi_core

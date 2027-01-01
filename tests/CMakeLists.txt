@@ -6,6 +6,11 @@ function(qdebi_add_test TARGET_NAME SOURCE_FILE)
             Qt6::Test
     )
     add_test(NAME ${TARGET_NAME} COMMAND ${TARGET_NAME})
+    set_tests_properties(${TARGET_NAME} PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
 endfunction()
 
 qdebi_add_test(TestAppInfo TestAppInfo.cpp)
+qdebi_add_test(TestControlFileParser TestControlFileParser.cpp)
+qdebi_add_test(TestDebArchiveReader TestDebArchiveReader.cpp)
