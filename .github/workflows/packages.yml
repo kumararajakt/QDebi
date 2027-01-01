@@ -11,21 +11,25 @@ permissions:
 jobs:
   debian:
     name: Debian (.deb)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
     steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config debhelper git ca-certificates \
+            libarchive-dev qt6-base-dev qt6-declarative-dev qt6-tools-dev \
+            libqt6svg6 qml6-module-qtquick qml6-module-qtquick-controls \
+            qml6-module-qtquick-layouts qml6-module-qtquick-dialogs qt6-qpa-plugins
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Extract version from tag
         id: meta
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential cmake ninja-build pkg-config debhelper \
-            libarchive-dev qt6-base-dev qt6-declarative-dev qt6-tools-dev
 
       - name: Run unit tests
         run: |
