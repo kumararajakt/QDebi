@@ -103,6 +103,14 @@ target_link_libraries(qdebi
         Qt6::QuickControls2
 )
 
+include(GNUInstallDirs)
+install(TARGETS qdebi
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+install(FILES data/qdebi.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+)
+
 include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(tests)

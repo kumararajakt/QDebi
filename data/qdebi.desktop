@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=QDebi Package Installer
+GenericName=Debian Package Installer
+Comment=Inspect and install local .deb packages
+Exec=qdebi %f
+Icon=package-x-generic
+Terminal=false
+Categories=System;PackageManager;Qt;
+MimeType=application/vnd.debian.binary-package;application/x-deb;
+StartupNotify=true
+Keywords=deb;debian;package;installer;apt;dpkg;
