@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QCommandLineOption>
 #include <QCommandLineParser>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -19,6 +20,9 @@ int main(int argc, char *argv[]) {
     QApplication::setApplicationName(QDebi::AppInfo::name());
     QApplication::setApplicationVersion(QDebi::AppInfo::version());
     QApplication::setOrganizationName(QStringLiteral("QDebi"));
+    QApplication::setWindowIcon(QIcon::fromTheme(
+        QStringLiteral("qdebi"),
+        QIcon(QStringLiteral(":/qt/qml/QDebi/data/icons/qdebi.svg"))));
 
     // Respect desktop style if configured; fall back to Fusion otherwise.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {

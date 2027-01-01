@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b303b"/>
+      <stop offset="100%" stop-color="#1b1f27"/>
+    </linearGradient>
+    <linearGradient id="boxTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e33368"/>
+      <stop offset="100%" stop-color="#c11048"/>
+    </linearGradient>
+    <linearGradient id="boxLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b80e44"/>
+      <stop offset="100%" stop-color="#8b0933"/>
+    </linearGradient>
+    <linearGradient id="boxRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d41b56"/>
+      <stop offset="100%" stop-color="#a20d3d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- App tile background -->
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#bg)" stroke="#3e4656" stroke-width="2"/>
+
+  <!-- Isometric package box -->
+  <polygon points="64,26 102,46 64,66 26,46" fill="url(#boxTop)"/>
+  <polygon points="26,46 64,66 64,104 26,84" fill="url(#boxLeft)"/>
+  <polygon points="102,46 64,66 64,104 102,84" fill="url(#boxRight)"/>
+
+  <!-- Box tape / seam -->
+  <polygon points="48,34.5 56,30.5 94,50.5 86,54.5" fill="#ffffff" opacity="0.22"/>
+  <polyline points="26,46 64,66 102,46" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <line x1="64" y1="66" x2="64" y2="104" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- Qt-green install badge -->
+  <circle cx="94" cy="92" r="18" fill="#41cd52" stroke="#1b1f27" stroke-width="3"/>
+  <path d="M94 82 v14 m-6 -6 l6 6 l6 -6" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

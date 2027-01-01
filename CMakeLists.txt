@@ -92,6 +92,8 @@ qt_add_qml_module(qdebi
         qml/components/DependencyDialog.qml
         qml/components/ProgressBarSection.qml
         qml/components/ErrorLogPanel.qml
+    RESOURCES
+        data/icons/qdebi.svg
 )
 
 target_link_libraries(qdebi
@@ -109,6 +111,9 @@ install(TARGETS qdebi
 )
 install(FILES data/qdebi.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+)
+install(FILES data/icons/qdebi.svg
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
 )
 
 include(CTest)
