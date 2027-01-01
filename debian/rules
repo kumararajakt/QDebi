@@ -7,3 +7,5 @@ export DH_VERBOSE = 1
 
 override_dh_auto_configure:
 	dh_auto_configure -- -DBUILD_TESTING=OFF $(if $(QDEBI_VERSION),-DQDEBI_VERSION=$(QDEBI_VERSION))
+
+override_dh_auto_test:
