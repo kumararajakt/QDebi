@@ -1,9 +1,16 @@
+#include "controller/PackageController.h"
 #include "core/AppInfo.h"
+#include "core/AptCliBackend.h"
+#include "core/MockPackageBackend.h"
 
 #include <QApplication>
+#include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QQuickStyle>
+
+#include <memory>
 
 int main(int argc, char *argv[]) {
     // Use QApplication so desktop QStyle-backed Qt Quick Controls styles
@@ -22,12 +29,41 @@ int main(int argc, char *argv[]) {
     parser.setApplicationDescription(QDebi::AppInfo::description());
     parser.addHelpOption();
     parser.addVersionOption();
+
+    const QCommandLineOption mockOption(
+        QStringLiteral("mock"),
+        QStringLiteral("Use the mock package backend instead of system APT/dpkg."));
+    const QCommandLineOption mockScenarioOption(
+        QStringLiteral("mock-scenario"),
+        QStringLiteral("Mock scenario: install, upgrade, reinstall, downgrade, missing-deps, fail, cancel."),
+        QStringLiteral("scenario"),
+        QStringLiteral("install"));
+
+    parser.addOption(mockOption);
+    parser.addOption(mockScenarioOption);
     parser.addPositionalArgument(QStringLiteral("package"),
                                  QStringLiteral("Path to a local .deb package file."),
                                  QStringLiteral("[package.deb]"));
     parser.process(app);
 
+    std::unique_ptr<QDebi::IPackageBackend> backend;
+    if (parser.isSet(mockOption) || parser.isSet(mockScenarioOption)) {
+        const auto scenario = QDebi::MockPackageBackend::scenarioFromString(
+            parser.value(mockScenarioOption));
+        backend = std::make_unique<QDebi::MockPackageBackend>(scenario);
+    } else {
+        backend = std::make_unique<QDebi::AptCliBackend>();
+    }
+
+    QDebi::PackageController controller(backend.get());
+
+    qmlRegisterUncreatableType<QDebi::PackageController>(
+        "QDebi", 1, 0, "PackageController",
+        QStringLiteral("PackageController is exposed as the 'packageController' context property."));
+
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("packageController"), &controller);
+
     QObject::connect(
         &engine,
         &QQmlApplicationEngine::objectCreationFailed,
@@ -36,6 +72,11 @@ int main(int argc, char *argv[]) {
         Qt::QueuedConnection);
 
     engine.loadFromModule(QStringLiteral("QDebi"), QStringLiteral("Main"));
+
+    const QStringList args = parser.positionalArguments();
+    if (!args.isEmpty()) {
+        controller.openFile(args.first());
+    }
 
     return app.exec();
 }

@@ -69,7 +69,7 @@ public:
         CheckingDeps,
         Ready,
         Working,
-        Error
+        LoadError
     };
     Q_ENUM(State)
 

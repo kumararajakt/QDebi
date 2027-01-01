@@ -83,6 +83,15 @@ qt_add_qml_module(qdebi
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/components/EmptyDropZone.qml
+        qml/components/PackageHeader.qml
+        qml/components/StatusBanner.qml
+        qml/components/DescriptionTab.qml
+        qml/components/DetailsTab.qml
+        qml/components/FilesTab.qml
+        qml/components/DependencyDialog.qml
+        qml/components/ProgressBarSection.qml
+        qml/components/ErrorLogPanel.qml
 )
 
 target_link_libraries(qdebi

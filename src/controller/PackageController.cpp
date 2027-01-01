@@ -129,7 +129,7 @@ void PackageController::openFile(const QString &pathOrUrl) {
             self->m_statusSeverity = StatusSeverity::Error;
             emit self->statusChanged();
             self->setError(QStringLiteral("Could not open package"), res.errorMessage);
-            self->setState(State::Error);
+            self->setState(State::LoadError);
             return;
         }
 
