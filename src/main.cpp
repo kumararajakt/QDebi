@@ -22,7 +22,7 @@ int main(int argc, char *argv[]) {
     QApplication::setOrganizationName(QStringLiteral("QDebi"));
     QApplication::setWindowIcon(QIcon::fromTheme(
         QStringLiteral("qdebi"),
-        QIcon(QStringLiteral(":/qt/qml/QDebi/data/icons/qdebi.svg"))));
+        QIcon(QStringLiteral(":/data/icons/qdebi.svg"))));
 
     // Respect desktop style if configured; fall back to Fusion otherwise.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {

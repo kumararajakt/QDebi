@@ -2,10 +2,8 @@ name: Build Packages
 
 on:
   push:
-    branches: [main, master]
-    tags: ['v*']
-  pull_request:
-  workflow_dispatch:
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -18,6 +16,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Extract version from tag
+        id: meta
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -27,12 +29,15 @@ jobs:
 
       - name: Run unit tests
         run: |
-          cmake -B build-test -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -B build-test -G Ninja -DCMAKE_BUILD_TYPE=Release -DQDEBI_VERSION="${{ steps.meta.outputs.version }}"
           cmake --build build-test
           ctest --test-dir build-test --output-on-failure
 
       - name: Build .deb package
+        env:
+          QDEBI_VERSION: ${{ steps.meta.outputs.version }}
         run: |
+          sed -i "1s/^qdebi ([^)]*)/qdebi (${QDEBI_VERSION}-1)/" debian/changelog
           chmod +x debian/rules
           dpkg-buildpackage -us -uc -b
           mkdir -p dist
@@ -59,11 +64,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Extract version from tag
+        id: meta
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "pkgver=${ver//-/.}" >> "$GITHUB_OUTPUT"
+
       - name: Build Arch package
         run: |
           useradd -m builder || true
           chown -R builder:builder .
-          su - builder -c "cd '$PWD/packaging/arch' && makepkg -sf --noconfirm"
+          su - builder -c "cd '$PWD/packaging/arch' && QDEBI_VERSION='${{ steps.meta.outputs.version }}' QDEBI_PKGVER='${{ steps.meta.outputs.pkgver }}' makepkg -sf --noconfirm"
           mkdir -p dist
           cp packaging/arch/*.pkg.tar.zst dist/
 
@@ -80,6 +92,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Extract version from tag
+        id: meta
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
       - name: Install Qt 6 and build dependencies
         run: |
           sudo apt-get update
@@ -92,7 +108,11 @@ jobs:
 
       - name: Build and install into AppDir
         run: |
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DQDEBI_VERSION="${{ steps.meta.outputs.version }}" \
+            -DBUILD_TESTING=OFF
           cmake --build build
           DESTDIR="$PWD/AppDir" cmake --install build
 
@@ -109,6 +129,7 @@ jobs:
           QMAKE: /usr/lib/qt6/bin/qmake
           QML_SOURCES_PATHS: ${{ github.workspace }}/qml
           APPIMAGE_EXTRACT_AND_RUN: 1
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
           ./linuxdeploy-x86_64.AppImage \
             --appdir AppDir \
@@ -135,24 +156,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Extract version from tag
+        id: meta
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
       - name: Build Flatpak bundle
         run: |
+          sed -i "/-DBUILD_TESTING=OFF/a\      - -DQDEBI_VERSION=${{ steps.meta.outputs.version }}" packaging/flatpak/org.qdebi.QDebi.yml
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install -y flathub org.kde.Platform//6.8 org.kde.Sdk//6.8
           flatpak-builder --force-clean --repo=repo build-flatpak packaging/flatpak/org.qdebi.QDebi.yml
           mkdir -p dist
-          flatpak build-bundle repo dist/QDebi.flatpak org.qdebi.QDebi
+          flatpak build-bundle repo "dist/QDebi-${{ steps.meta.outputs.version }}.flatpak" org.qdebi.QDebi
 
       - name: Upload Flatpak artifact
         uses: actions/upload-artifact@v4
         with:
           name: qdebi-flatpak
-          path: dist/QDebi.flatpak
+          path: dist/*.flatpak
 
   release:
     name: Publish GitHub Release
     needs: [debian, archlinux, appimage, flatpak]
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts

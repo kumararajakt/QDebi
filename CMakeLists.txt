@@ -68,9 +68,14 @@ target_link_libraries(qdebi_core
         PkgConfig::LIBARCHIVE
 )
 
+set(QDEBI_VERSION "" CACHE STRING "Override application version string")
+if(QDEBI_VERSION STREQUAL "")
+    set(QDEBI_VERSION "${PROJECT_VERSION}")
+endif()
+
 target_compile_definitions(qdebi_core
     PUBLIC
-        QDEBI_VERSION_STRING="${PROJECT_VERSION}"
+        QDEBI_VERSION_STRING="${QDEBI_VERSION}"
 )
 
 # Main Qt 6 Quick / QML executable
@@ -92,7 +97,11 @@ qt_add_qml_module(qdebi
         qml/components/DependencyDialog.qml
         qml/components/ProgressBarSection.qml
         qml/components/ErrorLogPanel.qml
-    RESOURCES
+)
+
+qt_add_resources(qdebi "qdebi_icons"
+    PREFIX "/"
+    FILES
         data/icons/qdebi.svg
 )
 
