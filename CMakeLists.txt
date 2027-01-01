@@ -47,6 +47,12 @@ add_library(qdebi_core STATIC
     src/core/AptCliBackend.cpp
     src/core/MockPackageBackend.h
     src/core/MockPackageBackend.cpp
+    src/models/FileListModel.h
+    src/models/FileListModel.cpp
+    src/models/DependencyModel.h
+    src/models/DependencyModel.cpp
+    src/controller/PackageController.h
+    src/controller/PackageController.cpp
 )
 
 target_include_directories(qdebi_core
